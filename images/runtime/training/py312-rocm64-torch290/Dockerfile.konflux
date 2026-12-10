@@ -1,4 +1,4 @@
-FROM registry.access.redhat.com/ubi9/python-312:latest@sha256:79ef37b5bd6a50bf0899f7d745706a4a57206ee7ce87c13b9870f351a5b8f361 AS base
+FROM registry.access.redhat.com/ubi9/python-312:latest@sha256:6a56afa30bbafbda620f5c72de6b74272fd55efe7a2790432f6f33c1bf214485 AS base
 
 LABEL name="rhoai/odh-training-rocm64-torch290-py312-rhel9" \
     com.redhat.component="odh-training-rocm64-torch290-py312-rhel9" \
