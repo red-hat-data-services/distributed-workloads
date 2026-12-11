@@ -120,6 +120,7 @@ certifi==2026.10.19
     #   httpcore
     #   httpx
     #   kubernetes
+    #   litellm
     #   requests
     #   sentry-sdk
 cffi==2.1.0
@@ -346,12 +347,16 @@ h11==0.16.0
     # via
     #   httpcore
     #   uvicorn
+h2==4.4.1
+    # via httpx
 hf-transfer==0.1.9
     # via unsloth-zoo
 hf-xet==1.8.0
     # via huggingface-hub
 hjson==3.1.0
     # via deepspeed
+hpack==4.2.0
+    # via h2
 httpcore==1.0.9
     # via httpx
 httptools==0.8.0
@@ -381,6 +386,8 @@ huggingface-hub==1.33.0
     #   tokenizers
     #   transformers
     #   unsloth-zoo
+hyperframe==6.1.0
+    # via h2
 idna==3.18
     # via
     #   anyio
@@ -465,7 +472,7 @@ liger-kernel==0.8.0
     #   instructlab-training
     #   rhai-innovation-mini-trainer
     #   training-hub
-litellm==1.102.2
+litellm==1.103.10
     # via
     #   -c (workspace)
     #   --override (workspace)
