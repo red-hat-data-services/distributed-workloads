@@ -62,6 +62,8 @@ To download MNIST training script datasets from S3 compatible storage, use the e
 
 ### Environment variables for Kubeflow Trainer v2 (TrainingHub SDK) test suite
 
+Run support package and notebook fixture unit tests with `make unit-test`. To run only the notebook fixture regression tests, use `python3 -m unittest discover -s tests/trainer/resources -p 'test_*.py'`.
+
 * `NOTEBOOK_USER_NAME` - Username of user used for running Workbench
 * `NOTEBOOK_USER_PASSWORD` - Password of user used for running Workbench
 * `NOTEBOOK_IMAGE` - Image used for running Workbench
@@ -74,6 +76,7 @@ To download models and datasets from S3 compatible storage for TrainingHub SDK t
 * `AWS_STORAGE_BUCKET_SFT_DIR` (Optional) - S3 prefix for SFT test data (Qwen model + Table-GPT dataset). When not set, notebooks fall back to downloading from HuggingFace.
 * `AWS_STORAGE_BUCKET_OSFT_DIR` (Optional) - S3 prefix for OSFT test data (Qwen model + Table-GPT dataset). When not set, notebooks fall back to downloading from HuggingFace.
 * `AWS_STORAGE_BUCKET_LORA_DIR` (Optional) - S3 prefix for LoRA test data (Qwen model + Unsloth 4-bit variant + sql-create-context dataset). When not set, notebooks fall back to downloading from HuggingFace.
+* `AWS_STORAGE_BUCKET_GRPO_DIR` (Optional) - S3 prefix containing the GRPO Qwen3-4B model. Both flat custom prefixes and nested model directories are supported; `config.json` must describe the Qwen3-4B architecture. If multiple matching models exist, set this prefix to select one. Without a matching S3 model, the existing Hugging Face download fallback is used.
 
 See `tests/trainer/resources/disconnected_env/README.md` for instructions on pre-staging S3 data for disconnected environments.
 

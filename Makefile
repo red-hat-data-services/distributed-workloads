@@ -61,8 +61,9 @@ push-osu-benchmark-cuda-image:
 	podman push "${OSU_BENCHMARK_CUDA_IMAGE}"
 
 .PHONY: unit-test
-unit-test: ## Run unit tests for support packages.
+unit-test: ## Run support package and notebook fixture unit tests.
 	go test ./tests/common/support/...
+	python3 -m unittest discover -s tests/trainer/resources -p 'test_*.py'
 GOLANGCI_LINT_VERSION ?= v2.12.1
 LINT_PKG ?= ./...
 GOLANGCI_LINT ?= $(LOCALBIN)/golangci-lint
