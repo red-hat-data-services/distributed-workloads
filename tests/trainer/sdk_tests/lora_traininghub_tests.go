@@ -87,6 +87,7 @@ func RunLoraTrainingHubMultiGpuDistributedTraining(t *testing.T, nnodes int) {
 
 	env := append([]corev1.EnvVar{
 		{Name: "IPYTHONDIR", Value: "/tmp/.ipython"},
+		{Name: support.TrainerTestProfile, Value: support.GetTrainerTestProfile()},
 		{Name: "OPENSHIFT_API_URL", Value: support.GetOpenShiftApiUrl(test)},
 		{Name: "NOTEBOOK_USER_TOKEN", Value: userToken},
 		{Name: "NOTEBOOK_NAMESPACE", Value: namespace.Name},

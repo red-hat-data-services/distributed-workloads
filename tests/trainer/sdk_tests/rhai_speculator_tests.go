@@ -101,6 +101,7 @@ func RunSpeculatorPipelineTest(t *testing.T, vllmGpuCount int, trainGpuCount int
 
 	podEnv := append([]corev1.EnvVar{
 		{Name: "IPYTHONDIR", Value: "/tmp/.ipython"},
+		{Name: TrainerTestProfile, Value: GetTrainerTestProfile()},
 		{Name: "OPENSHIFT_API_URL", Value: GetOpenShiftApiUrl(env.test)},
 		{Name: "NOTEBOOK_USER_TOKEN", Value: env.userToken},
 		{Name: "NOTEBOOK_NAMESPACE", Value: env.namespace.Name},

@@ -112,3 +112,18 @@ func TestGetClusterType(t *testing.T) {
 		})
 	}
 }
+
+func TestGetTrainerTestProfile(t *testing.T) {
+	t.Run("unset", func(t *testing.T) {
+		t.Setenv(TrainerTestProfile, "")
+		g := gomega.NewGomegaWithT(t)
+		g.Expect(os.Unsetenv(TrainerTestProfile)).To(gomega.Succeed())
+		g.Expect(GetTrainerTestProfile()).To(gomega.Equal("default"))
+	})
+	for _, profile := range []string{"default", "t4"} {
+		t.Run(profile, func(t *testing.T) {
+			t.Setenv(TrainerTestProfile, profile)
+			gomega.NewGomegaWithT(t).Expect(GetTrainerTestProfile()).To(gomega.Equal(profile))
+		})
+	}
+}

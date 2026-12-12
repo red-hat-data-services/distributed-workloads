@@ -73,6 +73,9 @@ const (
 	// filter which ClusterTrainingRuntimes are exercised in e2e tests.
 	TriggerImageName = "TRIGGER_IMAGE_NAME"
 
+	// Optional compatibility profile for Trainer notebook tests.
+	TrainerTestProfile = "TRAINER_TEST_PROFILE"
+
 	// The environment variable referring to image containing bloom-560m model
 	bloomModelImageEnvVar = "BLOOM_MODEL_IMAGE"
 	// The environment variable referring to image containing Stanford Alpaca dataset
@@ -282,4 +285,8 @@ func lookupEnvOrDefault(key, value string) string {
 		return v
 	}
 	return value
+}
+
+func GetTrainerTestProfile() string {
+	return lookupEnvOrDefault(TrainerTestProfile, "default")
 }

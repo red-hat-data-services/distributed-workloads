@@ -62,6 +62,10 @@ To download MNIST training script datasets from S3 compatible storage, use the e
 
 ### Environment variables for Kubeflow Trainer v2 (TrainingHub SDK) test suite
 
+* `TRAINER_TEST_PROFILE` (Optional) - `default` (also used when unset) preserves the original SFT, LoRA, and speculator pipeline configurations. Set `t4` explicitly for 16 GiB T4 smoke testing: SFT uses shorter sequences, disables FlashAttention, enables CPU offload, and requests 64 GiB RAM; LoRA uses FP16 and the main LoRA notebook disables Unsloth compilation; speculator TRAIN_ONLY uses a 512-token sequence. This compatibility profile does not replace coverage of the original attention, BF16, compiler, GPU-resident FSDP, or longer-sequence configurations. It does not enable OSFT support on T4.
+
+For example: `TRAINER_TEST_PROFILE=t4 go test -run '^TestSftTrainingHubSingleNodeSingleGPU$' -v -timeout 60m ./tests/trainer/`.
+
 Run support package and notebook fixture unit tests with `make unit-test`. To run only the notebook fixture regression tests, use `python3 -m unittest discover -s tests/trainer/resources -p 'test_*.py'`.
 
 * `NOTEBOOK_USER_NAME` - Username of user used for running Workbench
