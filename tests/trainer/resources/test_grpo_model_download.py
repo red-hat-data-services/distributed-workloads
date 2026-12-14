@@ -155,6 +155,43 @@ class GrpoFixtureTests(unittest.TestCase):
         self.assertEqual(files["model.safetensors"], b"correct")
         self.assertEqual(calls, [])
 
+    def test_unused_weight_indexes_do_not_block_model(self):
+        for prefix in ("", "model"):
+            for weight_name in ("model.safetensors", "pytorch_model.bin"):
+                for compressed in (False, True):
+                    with self.subTest(
+                        prefix=prefix, weight=weight_name, compressed=compressed
+                    ):
+                        root = "bucket/" + (prefix + "/" if prefix else "")
+                        objects = {
+                            root + "config.json": self.model_config,
+                            root
+                            + weight_name
+                            + (".gz" if compressed else ""): (
+                                gzip.compress(b"weights") if compressed else b"weights"
+                            ),
+                            root + weight_name + ".index.json": b"invalid-json",
+                        }
+                        if weight_name == "model.safetensors":
+                            objects[root + "pytorch_model.bin.index.json"] = b"invalid"
+                        files, calls = self.download(objects, prefix)
+                        self.assertEqual(files[weight_name], b"weights")
+                        self.assertEqual(calls, [])
+
+    def test_only_selected_shard_index_is_read(self):
+        files, calls = self.download(
+            {
+                "bucket/config.json": self.model_config,
+                "bucket/model.safetensors.index.json": {
+                    "weight_map": {"weight": "weights/shard.safetensors"}
+                },
+                "bucket/weights/shard.safetensors": b"weights",
+                "bucket/pytorch_model.bin.index.json": b"invalid-json",
+            }
+        )
+        self.assertEqual(files["weights/shard.safetensors"], b"weights")
+        self.assertEqual(calls, [])
+
     def test_nested_auxiliary_assets_are_preserved(self):
         for directory in ("models/Qwen3-4B", "custom", ""):
             with self.subTest(directory=directory):
