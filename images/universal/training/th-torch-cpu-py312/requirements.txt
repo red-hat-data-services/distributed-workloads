@@ -11,7 +11,7 @@ accelerate==1.15.0
     #   peft
     #   training-hub
     #   trl
-aiobotocore==2.26.0
+aiobotocore==3.7.0
     # via s3fs
 aiofiles==25.1.0
     # via
