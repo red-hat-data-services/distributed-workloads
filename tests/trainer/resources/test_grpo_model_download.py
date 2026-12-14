@@ -110,6 +110,20 @@ class GrpoFixtureTests(unittest.TestCase):
                 self.assertFalse(any(key.startswith("other/") for key in files))
                 self.assertEqual(calls, [])
 
+    def test_explicit_model_prefix_with_nested_checkpoint(self):
+        files, calls = self.download(
+            {
+                "bucket/model/config.json": self.model_config,
+                "bucket/model/model.safetensors": b"main",
+                "bucket/model/checkpoint-100/config.json": self.model_config,
+                "bucket/model/checkpoint-100/model.safetensors": b"checkpoint",
+            },
+            "model",
+        )
+        self.assertEqual(files["model.safetensors"], b"main")
+        self.assertEqual(json.loads(files["config.json"]), self.model_config)
+        self.assertEqual(calls, [])
+
     def test_gzip_model_files(self):
         root = "bucket/custom/renamed-model/"
         objects = {
