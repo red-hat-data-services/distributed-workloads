@@ -644,7 +644,7 @@ threadpoolctl==3.6.0
     # via scikit-learn
 timm==1.0.28
     # via training-hub
-tokenizers==0.22.2
+tokenizers==0.23.1
     # via
     #   th-torch-rocm-universal-image (pyproject.toml)
     #   transformers
@@ -680,7 +680,7 @@ tqdm==4.68.4
     #   unsloth-zoo
 training-hub==0.9.2
     # via th-torch-rocm-universal-image (pyproject.toml)
-transformers==5.13.0
+transformers==5.25.0
     # via
     #   th-torch-rocm-universal-image (pyproject.toml)
     #   instructlab-training
