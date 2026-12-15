@@ -13,6 +13,12 @@ COPY LICENSE.md /licenses/cuda-license.md
 
 # Set the working directory in the container
 USER 0
+
+# Remove nodejs/npm stack — not needed for PyTorch training, eliminates node-tar CVEs
+# (CVE-2026-140229 and related). nodejs comes from the ubi9/python-312 base image.
+RUN dnf remove -y nodejs npm nodejs-docs nodejs-libs nodejs-full-i18n && \
+    dnf clean all && rm -rf /var/cache/dnf/*
+
 WORKDIR /app
 
 # upgrade requests package
