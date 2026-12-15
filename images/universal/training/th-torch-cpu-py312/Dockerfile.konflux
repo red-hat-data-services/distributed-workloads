@@ -12,7 +12,7 @@
 ################################################################################
 # Build Arguments
 ################################################################################
-ARG BASE_IMAGE=quay.io/rhoai/odh-workbench-jupyter-minimal-cpu-py312-rhel9@sha256:af2bba681f1be6e1f8cb741b6e808921c6520bac274e5742b6c189a4a2e2f511
+ARG BASE_IMAGE=quay.io/rhoai/odh-workbench-jupyter-minimal-cpu-py312-rhel9@sha256:72e3b563f58ce7d273409bb281ebe7c441d307503e450f647af4c12af7aa2b0a
 ARG PYTHON_VERSION=3.12
 ARG DOWNSTREAM=false
 
