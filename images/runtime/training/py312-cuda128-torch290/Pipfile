@@ -65,6 +65,7 @@ gitpython = "==3.2.1"
 sqlparse = "==0.6.0"
 aiobotocore = "~=3.10.0"
 Markdown = "~=3.11.3"
+grpcio = "~=1.84.5"
 
 [dev-packages]
 
