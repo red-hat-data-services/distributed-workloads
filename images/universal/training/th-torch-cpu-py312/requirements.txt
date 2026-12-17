@@ -50,6 +50,7 @@ anyio==4.14.2
     #   -c (workspace)
     #   gql
     #   httpx
+    #   httpx2
     #   mlflow-skinny
     #   openai
     #   starlette
@@ -224,6 +225,7 @@ gunicorn==25.3.0
 h11==0.16.0
     # via
     #   httpcore
+    #   httpcore2
     #   uvicorn
 h2==4.4.1
     # via httpx
@@ -233,18 +235,23 @@ hpack==4.2.0
     # via h2
 httpcore==1.0.9
     # via httpx
+httpcore2==2.18.1
+    # via httpx2
 httpx==0.28.1
     # via
     #   gql
-    #   huggingface-hub
     #   litellm
     #   openai
+httpx2==2.18.1
+    # via huggingface-hub
 huey==2.6.0
     # via mlflow
-huggingface-hub==1.33.0
+huggingface-hub==2.7.0
     # via
+    #   --override (workspace)
     #   accelerate
     #   datasets
+    #   kernels
     #   peft
     #   timm
     #   tokenizers
@@ -255,6 +262,7 @@ idna==3.18
     # via
     #   anyio
     #   httpx
+    #   httpx2
     #   requests
     #   yarl
 importlib-metadata==8.7.1
@@ -296,6 +304,8 @@ jsonschema-specifications==2025.9.1
     # via jsonschema
 kaitaistruct==0.11
     # via polyfile-weave
+kernels==0.19.1
+    # via transformers
 kiwisolver==1.5.0
     # via matplotlib
 kubeflow==0.3.0+rhaiv.3
@@ -439,6 +449,7 @@ packaging==26.2
     #   gunicorn
     #   huggingface-hub
     #   instructlab-training
+    #   kernels
     #   matplotlib
     #   mlflow-skinny
     #   mlflow-tracing
@@ -574,6 +585,7 @@ pyyaml==6.0.3
     #   datasets
     #   huggingface-hub
     #   instructlab-training
+    #   kernels
     #   kubernetes
     #   mlflow-skinny
     #   peft
@@ -698,6 +710,8 @@ tokenizers==0.23.1
     #   th-torch-cpu-universal-image (pyproject.toml)
     #   litellm
     #   transformers
+tomlkit==0.15.3
+    # via kernels
 torch==2.11.0
     # via
     #   th-torch-cpu-universal-image (pyproject.toml)
@@ -736,6 +750,10 @@ trl==1.7.1
     # via
     #   th-torch-cpu-universal-image (pyproject.toml)
     #   instructlab-training
+truststore==0.10.5
+    # via
+    #   httpcore2
+    #   httpx2
 typer==0.27.0
     # via
     #   openpipe-art
@@ -751,6 +769,7 @@ typing-extensions==4.15.0
     #   fastapi
     #   graphene
     #   grpcio
+    #   httpx2
     #   huggingface-hub
     #   mlflow-skinny
     #   model-registry
