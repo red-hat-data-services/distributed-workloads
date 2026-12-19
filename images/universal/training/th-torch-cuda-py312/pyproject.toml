@@ -135,6 +135,6 @@ constraint-dependencies = [
     "graphql-core>=3.2.12",
     "urllib3>=2.8.0",
     "msgpack>=1.2.3",
-    "dnspython>=2.9.0",
+    "dnspython>=2.9.2",
     "wrapt>=2.2.2",
 ]
