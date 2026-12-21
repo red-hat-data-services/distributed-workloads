@@ -1,4 +1,9 @@
-# ROCm Universal Image Dockerfile
+# ROCm Training Runtime Image Dockerfile for Konflux (torch 2.12.0, ROCm 7.14)
+#
+# Konflux hermetic build: cachi2 prefetches the pip wheels (see the
+# pipeline's prefetch-input; the requirements.txt --index-url header drives
+# which AIPCC channel is fetched). No RPM lockdown is needed: this image
+# installs no dnf packages in the final stage.
 #
 # FIPS-friendly Features:
 # - Build tools are isolated in intermediate stage
@@ -6,13 +11,20 @@
 # - Uses pip install (additive) to preserve base image packages
 #
 # Build Modes:
-# - Midstream (default): DOWNSTREAM=false - installs system packages and sets env vars
+# - Midstream (default): DOWNSTREAM=false - installs system packages
 # - Downstream: DOWNSTREAM=true - skips midstream-only sections (base image has them)
 
 ################################################################################
 # Build Arguments
 ################################################################################
-ARG BASE_IMAGE=quay.io/rhoai/odh-workbench-jupyter-minimal-rocm-py312-rhel9@sha256:b853b9c62a0f62f9fc0f2016ace23367e047095cebe0124387f84803e9f1cf04
+# AIPCC channel-matched base image, pinned by epoch tag + digest.
+# The base's pip.conf is pre-configured for this channel
+# (see the com.redhat.aiplatform.index_url label). On every base tag
+# bump, verify the label still points at the PRODUCTION index:
+#   skopeo inspect --override-arch amd64 --override-os linux \
+#     docker://quay.io/aipcc/base-images/rocm7.14-torch2.12-el9.8:<tag> \
+#     | jq -r '.Labels."com.redhat.aiplatform.index_url"'
+ARG BASE_IMAGE=quay.io/aipcc/base-images/rocm7.14-torch2.12-el9.8:rocm7.14-torch2.12-1797306650@sha256:2bd6cd75af7be67cbf646a3374e230050f65f1e905430e393e97cdc76fcd0d79
 ARG PYTHON_VERSION=3.12
 ARG DOWNSTREAM=false
 
@@ -24,15 +36,18 @@ FROM ${BASE_IMAGE} AS builder
 USER 0
 WORKDIR /tmp/deps
 
-# Copy requirements file (single consolidated lockfile with GA index)
+# Copy requirements files
 COPY --chown=1001:0 pyproject.toml requirements.txt ./
 
 # Switch to user 1001 for pip installations
 USER 1001
 WORKDIR /opt/app-root/src
 
-# Install dependencies from cachi2 prefetched packages
+# Install pinned dependencies from the cachi2 prefetched wheels (hermetic;
+# no --index-url needed at build time - the prefetch already resolved from
+# the AIPCC channel declared in the requirements.txt header).
 RUN . /cachi2/cachi2.env && pip install --no-cache-dir --no-deps \
+    --no-index --find-links "${PIP_FIND_LINKS}" \
     -r /tmp/deps/requirements.txt
 
 # Fix permissions for OpenShift
@@ -44,7 +59,7 @@ RUN chmod -R g+w /opt/app-root/lib/python${PYTHON_VERSION}/site-packages \
 # Remove TensorBoard's (optional) Rust data server because its bundled crypto is not FIPS compliant.
 # Verify that tensorboard automatically falls back to the (slower) pure python server in case the
 # server becomes a hard-requirement.
-RUN rm /opt/app-root/lib/python${PYTHON_VERSION}/site-packages/tensorboard_data_server/bin/server && \
+RUN rm -f /opt/app-root/lib/python${PYTHON_VERSION}/site-packages/tensorboard_data_server/bin/server && \
     python -c "from tensorboard import program; \
         tb = program.TensorBoard(); \
         tb.configure(argv=['tensorboard', '--logdir=/tmp/tensorboard-smoke', '--load_fast=auto', '--host=127.0.0.1', '--port=0']); \
@@ -59,10 +74,10 @@ RUN rm -rf /tmp/deps
 FROM ${BASE_IMAGE} AS final
 
 LABEL name="th-torch-rocm-py312" \
-      summary="ROCm 7.14 Python 3.12 Training Hub 09 PyTorch 2.11.0 image on UBI9" \
-      description="Universal ROCm image combining Jupyter workbench and runtime ML stack on UBI9" \
-      io.k8s.display-name="ROCm Python 3.12 Universal Training Image" \
-      io.k8s.description="Universal ROCm training image: Jupyter workbench by default; runtime when command provided."
+      summary="ROCm 7.14 Python 3.12 Training Hub 12 PyTorch 2.12.0 image on RHEL 9" \
+      description="ROCm training image - runtime ML stack on RHEL 9" \
+      io.k8s.display-name="ROCm Python 3.12 Training Runtime Image" \
+      io.k8s.description="ROCm training image: runtime by default."
 
 USER 0
 WORKDIR /opt/app-root/src
@@ -80,19 +95,31 @@ ARG DOWNSTREAM
 ENV ROCM_HOME=/opt/rocm/core \
     HIP_PATH=/opt/rocm/core \
     PATH=/opt/rocm/core/bin:/opt/rocm/core/hip/bin:${PATH} \
-    LD_LIBRARY_PATH=/usr/local/lib64/glibc-compat:/opt/rocm/core/lib:/opt/rocm/core/lib64:${LD_LIBRARY_PATH}
+    LD_LIBRARY_PATH=/opt/rocm/core/lib:/opt/rocm/core/lib64:${LD_LIBRARY_PATH}
 
-# PyArrow TLS workaround (RHELAI-2417)
-ENV LD_PRELOAD=/usr/lib64/libjemalloc.so.2
+# The base image ships LD_PRELOAD=/usr/lib64/libjemalloc.so.2 plus the AMD
+# SMI library (the pyarrow TLS workaround, RHELAI-2417, and the rsmi_init
+# symbol-collision fix for torchrun GPU auto-detection)
+
+# The channel torch wheel links libmpi.so.40 / libmpi_cxx.so.40, provided by
+# the openmpi package in the base image (4.1.6-7.el9ai at /usr/lib64/openmpi).
+# Without this entry, `import torch` fails with "libmpi_cxx.so.40: cannot
+# open shared object file". No MPI launcher is exposed — the ROCm image is
+# not used for MPI workloads.
+ENV LD_LIBRARY_PATH=/usr/lib64/openmpi/lib:${LD_LIBRARY_PATH}
 
 # System packages (MIDSTREAM ONLY - skipped when DOWNSTREAM=true)
-# ROCm 7.14 uses THEROCK repositories (amdrocm-* packages)
-# COPY rocm.repo mellanox.repo /etc/yum.repos.d/
-
+# ROCm packages are provided by the base image.
 RUN if [ "${DOWNSTREAM}" != "true" ]; then \
     echo "MIDSTREAM BUILD: Installing system packages..." && \
-    dnf install -y --setopt=install_weak_deps=False \
-        perl \
+    # --disablerepo='mlnx_ofed*': the Mellanox repo ships its own openmpi that
+    # obsoletes the base's openmpi-4.1.6-7.el9ai and installs to a different
+    # prefix, breaking torch's libmpi_cxx.so.40 lookup.
+    dnf install -y --setopt=install_weak_deps=False --disablerepo='mlnx_ofed*' \
+        # perl-interpreter, not the perl meta-package: the meta pulls perl-devel ->
+        # redhat-rpm-config -> gcc-plugin-annobin, and no annobin build matches the
+        # base's gcc-11.5.0-15.el9_8. perl-interpreter provides /usr/bin/perl.
+        perl-interpreter \
         mesa-libGL \
         skopeo \
         libibverbs-utils \
@@ -101,11 +128,7 @@ RUN if [ "${DOWNSTREAM}" != "true" ]; then \
         librdmacm \
         librdmacm-utils \
         rdma-core \
-        amdrocm-llvm \
-        amdrocm-runtime \
-        amdrocm-runtime-devel \
-        amdrocm-core-sdk \
-        amdrocm-core-devel \
+        numactl-devel \
         protobuf && \
     dnf clean all && rm -rf /var/cache/dnf/* && \
     # Backward compat symlinks for /opt/rocm
@@ -121,6 +144,7 @@ fi
 ################################################################################
 
 # Copy Python site-packages and CLI entry points from builder stage
+# This excludes any build artifacts (FIPS friendly)
 ARG PYTHON_VERSION
 COPY --from=builder /opt/app-root/lib/python${PYTHON_VERSION}/site-packages /opt/app-root/lib/python${PYTHON_VERSION}/site-packages
 COPY --from=builder /opt/app-root/bin /opt/app-root/bin
@@ -131,10 +155,9 @@ RUN rm -f /opt/app-root/bin/uv
 # Copy license file
 COPY LICENSE.md /licenses/rocm-license.md
 
-# Copy entrypoint
-COPY --chmod=0755 entrypoint-universal.sh /usr/local/bin/entrypoint-universal.sh
-
-RUN . /cachi2/cachi2.env && pip install --no-cache-dir --no-index --find-links "${PIP_FIND_LINKS}" --upgrade "pip>=26.1.2"
+# Fix permissions for OpenShift (final stage)
+RUN fix-permissions /opt/app-root -P \
+ && chmod -R g+w /opt/app-root/lib/python${PYTHON_VERSION}/site-packages
 
 # Replace compromised vendored roots with the clean system trust bundle
 # (RHAI-50506 / CVE-2026-114406 eMudhra).
@@ -144,16 +167,12 @@ RUN set -eu; \
         /opt/app-root/lib/python${PYTHON_VERSION}/site-packages/pip/_vendor/certifi/cacert.pem \
         /opt/app-root/lib/python${PYTHON_VERSION}/site-packages/certifi/cacert.pem; do \
         cp "$system_bundle" "$bundle"; \
-        cmp -s "$system_bundle" "$bundle"; \
+        [ "$(sha256sum < "$system_bundle")" = "$(sha256sum < "$bundle")" ]; \
     done
-
-
-# Fix permissions for OpenShift (final stage)
-RUN fix-permissions /opt/app-root -P \
- && chmod -R g+w /opt/app-root/lib/python${PYTHON_VERSION}/site-packages
 
 USER 1001
 WORKDIR /opt/app-root/src
 
-ENTRYPOINT ["/usr/local/bin/entrypoint-universal.sh"]
-CMD ["start-notebook.sh"]
+# Clear the base image's S2I entrypoint/CMD — this is a runtime-only image.
+ENTRYPOINT []
+CMD []
