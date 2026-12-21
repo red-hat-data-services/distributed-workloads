@@ -4,51 +4,37 @@ lockfileVendor: redhat
 arches:
 - arch: aarch64
   packages:
-  - url: https://cdn.redhat.com/content/eus/rhel9/9.8/aarch64/baseos/os/Packages/o/openssh-9.9p1-13.el9_8.aarch64.rpm
+  - url: https://cdn.redhat.com/content/eus/rhel9/9.8/aarch64/baseos/os/Packages/o/openssh-9.9p1-13.el9_8.2.aarch64.rpm
     repoid: rhel-9-for-aarch64-baseos-eus-rpms
-    size: 433216
-    checksum: sha256:9ca21943f64d6c5b78acf697ce4094bce86bcc8e70a9e2083eb18b4b5fb5d34c
+    size: 433712
+    checksum: sha256:3bf138b93782264f9478dd648a71305abef567eded06b0b8dfbb0a06b5e0f0a3
     name: openssh
-    evr: 9.9p1-13.el9_8
-    sourcerpm: openssh-9.9p1-13.el9_8.src.rpm
-  - url: https://cdn.redhat.com/content/eus/rhel9/9.8/aarch64/baseos/os/Packages/o/openssh-clients-9.9p1-13.el9_8.aarch64.rpm
+    evr: 9.9p1-13.el9_8.2
+    sourcerpm: openssh-9.9p1-13.el9_8.2.src.rpm
+  - url: https://cdn.redhat.com/content/eus/rhel9/9.8/aarch64/baseos/os/Packages/o/openssh-server-9.9p1-13.el9_8.2.aarch64.rpm
     repoid: rhel-9-for-aarch64-baseos-eus-rpms
-    size: 770873
-    checksum: sha256:1c9e06c8dd2c04c64acd1bd80bbc0baaed5193c5aada803939277ec6883b0c23
-    name: openssh-clients
-    evr: 9.9p1-13.el9_8
-    sourcerpm: openssh-9.9p1-13.el9_8.src.rpm
-  - url: https://cdn.redhat.com/content/eus/rhel9/9.8/aarch64/baseos/os/Packages/o/openssh-server-9.9p1-13.el9_8.aarch64.rpm
-    repoid: rhel-9-for-aarch64-baseos-eus-rpms
-    size: 542740
-    checksum: sha256:39cbbdeaa7b50bd8702a3f051180dfb9a65651a9ba1b9261de44b021f3831eb6
+    size: 543517
+    checksum: sha256:856fdfd8aebbf0ebeb4bc7e6c9fd3bdc27a45e930b05fd4fc90369e557e2ddf2
     name: openssh-server
-    evr: 9.9p1-13.el9_8
-    sourcerpm: openssh-9.9p1-13.el9_8.src.rpm
+    evr: 9.9p1-13.el9_8.2
+    sourcerpm: openssh-9.9p1-13.el9_8.2.src.rpm
   source: []
   module_metadata: []
 - arch: x86_64
   packages:
-  - url: https://cdn.redhat.com/content/eus/rhel9/9.8/x86_64/baseos/os/Packages/o/openssh-9.9p1-13.el9_8.x86_64.rpm
+  - url: https://cdn.redhat.com/content/eus/rhel9/9.8/x86_64/baseos/os/Packages/o/openssh-9.9p1-13.el9_8.2.x86_64.rpm
     repoid: rhel-9-for-x86_64-baseos-eus-rpms
-    size: 443578
-    checksum: sha256:f3a0c1bf130cf8335db06a3b13793b4f590208e5a3f20a1a3391eb8f0162d06a
+    size: 444053
+    checksum: sha256:f2f25b76975634c61e38360a014a5731122387bdedefc8e16ad4caa1bc50d1d4
     name: openssh
-    evr: 9.9p1-13.el9_8
-    sourcerpm: openssh-9.9p1-13.el9_8.src.rpm
-  - url: https://cdn.redhat.com/content/eus/rhel9/9.8/x86_64/baseos/os/Packages/o/openssh-clients-9.9p1-13.el9_8.x86_64.rpm
+    evr: 9.9p1-13.el9_8.2
+    sourcerpm: openssh-9.9p1-13.el9_8.2.src.rpm
+  - url: https://cdn.redhat.com/content/eus/rhel9/9.8/x86_64/baseos/os/Packages/o/openssh-server-9.9p1-13.el9_8.2.x86_64.rpm
     repoid: rhel-9-for-x86_64-baseos-eus-rpms
-    size: 800352
-    checksum: sha256:cea2dde9a34a69071f65e3c623a3ed041320520d34d0edb80ceb74316d2f3ee1
-    name: openssh-clients
-    evr: 9.9p1-13.el9_8
-    sourcerpm: openssh-9.9p1-13.el9_8.src.rpm
-  - url: https://cdn.redhat.com/content/eus/rhel9/9.8/x86_64/baseos/os/Packages/o/openssh-server-9.9p1-13.el9_8.x86_64.rpm
-    repoid: rhel-9-for-x86_64-baseos-eus-rpms
-    size: 567559
-    checksum: sha256:98b9fafb13d6482639a5cecc381166fa22484d770b65ed12f29159cce5e0d426
+    size: 569027
+    checksum: sha256:162cdceebc10840f9b1d5fe79817a49efe81044a0d7d449f71148cc64755c9f0
     name: openssh-server
-    evr: 9.9p1-13.el9_8
-    sourcerpm: openssh-9.9p1-13.el9_8.src.rpm
+    evr: 9.9p1-13.el9_8.2
+    sourcerpm: openssh-9.9p1-13.el9_8.2.src.rpm
   source: []
   module_metadata: []
