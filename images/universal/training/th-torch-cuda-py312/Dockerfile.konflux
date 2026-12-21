@@ -156,17 +156,10 @@ RUN pip uninstall --yes opencv-python-headless polyfile-weave 2>/dev/null || tru
 RUN ln -sf /usr/local/cuda/lib64/libcudart.so \
     /opt/app-root/lib/python${PYTHON_VERSION}/site-packages/tilelang/lib/libcudart_stub.so
 
-# NOTE: uv is deliberately NOT shipped in this image. Konflux check-payload (FIPS
-# gate) fails any shipped image containing uv — its rustls/aws-lc-rs TLS stack is
-# not a FIPS-validated module (RHAI-19880; this is also why AIPCC base images
-# dropped it). Consequence: openpipe-art's managed vLLM runtime, which runs
-# `uv sync` inside the training pod, does NOT function in this image.
-# Do not add uv to requirements.txt or install it here.
-
 # SSH server for MPI remote launch. In downstream builds the RPMs come from
 # the rpms.in.yaml lockdown (hermetic); the base image does not ship
 # openssh-server. OpenMPI itself is provided by the base image.
-RUN dnf install -y --setopt=install_weak_deps=False --disablerepo='mlnx_ofed*' openssh-server && dnf clean all \
+RUN dnf install -y --setopt=install_weak_deps=False openssh-server && dnf clean all \
  && mkdir -p /var/run/sshd /home/mpiuser/.openmpi \
  && test -x /usr/lib64/openmpi/bin/mpirun \
     || { echo "ERROR: base image has no OpenMPI at /usr/lib64/openmpi"; exit 1; }
