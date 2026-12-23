@@ -44,6 +44,11 @@ USER 0
 RUN chmod -R g+w /opt/app-root/lib/python${PYTHON_VERSION}/site-packages \
  && fix-permissions /opt/app-root -P
 
+# Drop the JVM jars bundled in the pyspark wheel (~460MB): this image has no JVM and
+# Spark Connect is a pure-Python client, so they are dead weight that only generates CVE noise.
+RUN rm -rf /opt/app-root/lib/python${PYTHON_VERSION}/site-packages/pyspark/jars && \
+    python -c "import pyspark, pyspark_connect; from pyspark.sql.connect.session import SparkSession"
+
 # Remove TensorBoard's (optional) Rust data server because its bundled crypto is not FIPS compliant.
 # Verify that tensorboard automatically falls back to the (slower) pure python server in case the
 # server becomes a hard-requirement.
