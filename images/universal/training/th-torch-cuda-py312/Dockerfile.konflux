@@ -13,7 +13,7 @@
 ################################################################################
 # Build Arguments
 ################################################################################
-ARG BASE_IMAGE=quay.io/rhoai/odh-workbench-jupyter-minimal-cuda-py312-rhel9@sha256:8faf3c04eac3cad058f92821edda7e96088632a9953b0dc8f5619d1e6cb3cc02
+ARG BASE_IMAGE=quay.io/rhoai/odh-workbench-jupyter-minimal-cuda-py312-rhel9@sha256:50d0caadd78c102eaf641737ddaa6ac9c03089b78983ca139b5c877d4a74a126
 ARG PYTHON_VERSION=3.12
 ARG DOWNSTREAM=false
 
